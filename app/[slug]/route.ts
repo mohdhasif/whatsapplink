@@ -21,12 +21,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   const { slug } = await params;
   const supabase = db();
 
-  const { data: link } = await supabase
+  const { data: link, error: linkErr } = await supabase
     .from("links")
     .select("slug, phone, message, ref_prefix, active")
     .eq("slug", slug.toLowerCase())
     .maybeSingle<LinkRow>();
 
+  if (linkErr) console.error("baca links gagal:", linkErr.message);
   if (!link || !link.active) {
     return new NextResponse("Link tidak dijumpai", { status: 404 });
   }
